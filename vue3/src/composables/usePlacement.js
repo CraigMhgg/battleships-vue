@@ -26,7 +26,6 @@ export function usePlacement(state) {
         return false;
       }
     }
-
     return true;
   }
 
@@ -55,7 +54,7 @@ export function usePlacement(state) {
 
   function placeShipFromPalette(row, column, length, horizontal) {
     // Find the next unplaced ship of the requested length
-    const entry = state.shipsToPlace.value.find((s) => s.length === length && !s.placed);
+    const entry = state.shipsToPlace.value.find((ship) => ship.length === length && !ship.placed);
     if (!entry) {
       state.message.value = `No available ${length}-length ship to place.`;
       return false;
@@ -66,14 +65,13 @@ export function usePlacement(state) {
       state.message.value = 'Invalid placement. Try another location.';
       return false;
     }
-
     entry.placed = true;
     return true;
   }
 
   function removeShip(row, column) {
     const shipIndex = state.playerShips.value.findIndex((ship) =>
-      ship.positions.some((p) => p.row === row && p.column === column),
+      ship.positions.some((position) => position.row === row && position.column === column),
     );
 
     if (shipIndex === -1) {
@@ -81,7 +79,9 @@ export function usePlacement(state) {
     }
 
     const ship = state.playerShips.value[shipIndex];
-    const shipToPlace = state.shipsToPlace.value.find((s) => s.length === ship.length && s.placed);
+    const shipToPlace = state.shipsToPlace.value.find(
+      (shipToPlace) => shipToPlace.length === ship.length && shipToPlace.placed,
+    );
 
     for (const position of ship.positions) {
       state.playerGrid.value[position.row][position.column] = 'water';
@@ -92,13 +92,12 @@ export function usePlacement(state) {
     if (shipToPlace) {
       shipToPlace.placed = false;
     }
-
     return true;
   }
 
   function moveShip(toRow, toColumn, fromRow, fromColumn) {
     const shipIndex = state.playerShips.value.findIndex((ship) =>
-      ship.positions.some((p) => p.row === fromRow && p.column === fromColumn),
+      ship.positions.some((position) => position.row === fromRow && position.column === fromColumn),
     );
 
     if (shipIndex === -1) {
@@ -130,7 +129,6 @@ export function usePlacement(state) {
             (position) => position.row === row && position.column === column,
           )
         ) {
-          // Collision with another ship, revert to original placement
           restoreOldPositions(ship);
           state.message.value = 'Cannot move ship there - collision';
           return false;

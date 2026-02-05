@@ -5,10 +5,12 @@
       type="text"
       placeholder="Enter target (e.g., A5)"
       class="target-input"
+      :disabled="props.disabled"
       @keyup.enter="fireAtTarget"
     />
     <button
       @click="fireAtTarget"
+      :disabled="props.disabled"
       class="fire-button"
     >
       Fire
@@ -20,10 +22,21 @@
 import { ref } from 'vue';
 import { ASCII_CODE_A } from '@/config/gameConfig';
 
+const props = defineProps({
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
+});
+
 const emit = defineEmits(['fire']);
 const targetInput = ref('');
 
 function fireAtTarget() {
+  if (props.disabled) {
+    return;
+  }
+
   const input = targetInput.value.trim().toUpperCase();
   const match = input.match(/^([A-J])(\d{1,2})$/);
 
@@ -32,8 +45,8 @@ function fireAtTarget() {
     return;
   }
 
-  const column = match[1].charCodeAt(0) - ASCII_CODE_A; // A=0, B=1, ..., J=9
-  const row = parseInt(match[2], 10) - 1; // 1-based to 0-based
+  const column = match[1].charCodeAt(0) - ASCII_CODE_A;
+  const row = parseInt(match[2], 10) - 1;
 
   if (column < 0 || column >= 10 || row < 0 || row >= 10) {
     alert('Target out of range. Use A1-J10.');
@@ -68,6 +81,12 @@ defineExpose({ setInput });
   text-transform: uppercase;
 }
 
+.target-input:disabled {
+  background-color: #f0f0f0;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .fire-button {
   padding: 0.5rem 1rem;
   font-size: 1rem;
@@ -86,5 +105,11 @@ defineExpose({ setInput });
 
 .fire-button:active {
   background-color: #004085;
+}
+
+.fire-button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 </style>

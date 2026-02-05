@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
-import { placeAllShips } from './useBattleshipsLogic';
-import { useBattleshipsLogic } from './useBattleshipsLogic';
-import { createEmptyGrid } from './useBattleshipsState';
+import { placeAllShips } from '@/composables/useBattleshipsLogic';
+import { useBattleshipsLogic } from '@/composables/useBattleshipsLogic';
+import { createEmptyGrid } from '@/composables/useBattleshipsState';
 
 describe('useBattleshipsLogic', () => {
   it('should place all ships correctly', () => {

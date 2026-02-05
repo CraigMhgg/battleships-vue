@@ -1,16 +1,19 @@
 <template>
   <div
     class="grid-wrapper"
+    :class="{ disabled: props.disabled }"
     :style="{ gridTemplateColumns: 'auto 1fr', gridTemplateRows: 'auto 1fr' }"
   >
-    <!-- top-left corner -->
     <div class="corner grid-label"></div>
-
-    <!-- column labels (top-right) -->
     <div
       class="column-labels"
-      :style="{ display: 'grid', gridTemplateColumns: `repeat(${columns}, ${cellSize}px)` }"
+      :style="{
+        display: 'grid',
+        gridTemplateColumns: `repeat(${columns}, ${cellSize}px)`,
+        gap: '2px',
+      }"
     >
+      <!-- Column Labels (A-J) -->
       <div
         v-for="columnIndex in columns"
         :key="'column-' + columnIndex"
@@ -19,9 +22,11 @@
         {{ String.fromCharCode(ASCII_CODE_BEFORE_A + columnIndex) }}
       </div>
     </div>
-
-    <!-- row labels (bottom-left) -->
-    <div class="row-labels">
+    <!-- Row Labels (1-10) -->
+    <div
+      class="row-labels"
+      :style="{ gap: '2px' }"
+    >
       <div
         v-for="rowIndex in rows"
         :key="'row-' + rowIndex"
@@ -31,8 +36,6 @@
         {{ rowIndex }}
       </div>
     </div>
-
-    <!-- bordered cells grid (bottom-right) -->
     <div
       class="cells"
       :style="{
@@ -58,8 +61,6 @@
           @drag-leave="handleDragLeave"
         />
       </template>
-
-      <!-- preview overlays -->
       <div
         v-for="p in previewPositions"
         :key="`preview-${p.row}-${p.col}`"
@@ -89,6 +90,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['cell-click', 'drop']);
@@ -103,38 +108,39 @@ function getCellColor(rowIndex, colIndex) {
   const cellState = props.grid[rowIndex]?.[colIndex];
 
   if (cellState === 'sunk') {
-    return '#8B0000'; // dark red for sunk ships
+    // dark red for sunk ships
+    return '#8B0000';
   }
 
-  // For player's grid (showShips=true), show hits in red to indicate computer hit
-  // For computer's grid (showShips=false), show hits in orange to indicate partial hit
   if (cellState === 'hit') {
+    // red for hit, but if showing ships, use orange to indicate it's a ship
     return props.showShips ? '#ff0000' : '#ffaa00';
   }
 
   if (cellState === 'miss') {
-    return '#4444ff'; // blue for miss
+    // blue for miss
+    return '#4444ff';
   }
   if (cellState === 'ship' && props.showShips) {
-    return '#ffaa00'; // orange for ship (only if showing)
+    // orange for ship (only if showing)
+    return '#ffaa00';
   }
-
-  // Alternating water colors (also used for hidden ships)
   return (rowIndex + colIndex) % 2 === 0 ? '#eee' : '#ccc';
 }
 
 function handleCellClicked(row, column) {
+  if (props.disabled) {
+    return;
+  }
   emit('cell-click', row, column);
 }
 
 function handleDrop(toRow, toColumn, data) {
-  // clear preview on drop
   previewPositions.value = [];
   emit('drop', toRow, toColumn, data);
 }
 
-function handleDragOver(toRow, toColumnumn, data) {
-  // only preview palette placements
+function handleDragOver(toRow, toColumn, data) {
   if (!data || data.type !== 'palette') {
     return;
   }
@@ -149,12 +155,12 @@ function handleDragOver(toRow, toColumnumn, data) {
   for (let i = 0; i < length; i++) {
     const rowIndex = horizontal ? startRow : startRow + i;
     const columnIndex = horizontal ? startColumn + i : startColumn;
+
     // out of bounds
     if (rowIndex < 0 || rowIndex >= rows.value || columnIndex < 0 || columnIndex >= columns.value) {
       valid = false;
       break;
     }
-    // collision with existing ship
     if (props.grid[rowIndex]?.[columnIndex] === 'ship') {
       valid = false;
     }
@@ -178,6 +184,12 @@ function handleDragLeave() {
   align-items: start;
   width: fit-content;
   margin: 0 auto;
+}
+
+.grid-wrapper.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
 .grid-label {

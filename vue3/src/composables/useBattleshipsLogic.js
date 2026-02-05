@@ -121,7 +121,7 @@ export function useBattleshipsLogic(state) {
   }
 
   function checkGameOver(ships, isPlayerVictory, winCounter, victoryMessage) {
-    if (ships.value.every((s) => s.isSunk)) {
+    if (ships.value.every((ship) => ship.isSunk)) {
       state.isGameOver.value = true;
       state.playerWon.value = isPlayerVictory;
       winCounter.value++;

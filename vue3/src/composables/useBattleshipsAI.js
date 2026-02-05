@@ -25,23 +25,22 @@ export function useBattleshipsAI(playerGrid) {
   function onHit(row, column) {
     lastHit.value = { row, column };
 
-    const adjacent = [
+    const adjacentCells = [
       { row: row - 1, column },
       { row: row + 1, column },
       { row, column: column - 1 },
       { row, column: column + 1 },
     ];
 
-    adjacent.forEach((a) => {
+    adjacentCells.forEach((cell) => {
       if (
-        a.row >= 0 &&
-        a.row < ROWS &&
-        a.column >= 0 &&
-        a.column < COLUMNS &&
-        playerGrid.value[a.row][a.column] === 'water'
+        cell.row >= 0 &&
+        cell.row < ROWS &&
+        cell.column >= 0 &&
+        cell.column < COLUMNS &&
+        playerGrid.value[cell.row][cell.column] === 'water'
       ) {
-        // Queue adjacent cells so we keep hunting the ship after a hit
-        targets.value.push(a);
+        targets.value.push(cell);
       }
     });
   }

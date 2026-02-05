@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { usePlacement } from './usePlacement';
-import { useBattleshipsState } from './useBattleshipsState';
+import { usePlacement } from '@/composables/usePlacement';
+import { useBattleshipsState } from '@/composables/useBattleshipsState';
 
 describe('usePlacement', () => {
   let state;
@@ -23,7 +23,7 @@ describe('usePlacement', () => {
     placement.placeShipFromPalette(2, 0, 4, true);
     placement.placeShipFromPalette(4, 0, 4, true);
 
-    const result = placement.confirmPlacement();
+    const result = placement.areAllShipsPlaced();
     expect(result).toBe(true);
     expect(state.gameStarted.value).toBe(true);
   });

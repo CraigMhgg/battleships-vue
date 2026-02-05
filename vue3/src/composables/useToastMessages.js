@@ -4,7 +4,7 @@ export function useToastMessages(gameMessage, toastRef) {
   watch(gameMessage, (newMsg) => {
     if (newMsg && toastRef.value && shouldToastMessage(newMsg)) {
       const type = getMessageType(newMsg);
-      toastRef.value.addToast(newMsg, type, 4000);
+      toastRef.value.handleAddToast(newMsg, type, 4000);
     }
   });
 }

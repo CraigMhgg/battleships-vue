@@ -2,7 +2,7 @@
   <div class="menu-screen">
     <div class="menu-content">
       <div class="menu-title">Welcome to Battleship</div>
-      <p class="menu-description">Strategic naval combat on the high seas!</p>
+      <p class="menu-description">Command Your Fleet. Sink Theirs!</p>
       <div class="menu-buttons">
         <PrimaryButton
           label="Play Game"

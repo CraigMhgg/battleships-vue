@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { useBattleshipsState, createEmptyGrid, createShips } from './useBattleshipsState';
+import {
+  useBattleshipsState,
+  createEmptyGrid,
+  createShips,
+} from '@/composables/useBattleshipsState';
 
 describe('useBattleshipsState', () => {
   it('should create a 10x10 grid', () => {

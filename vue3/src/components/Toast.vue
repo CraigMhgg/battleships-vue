@@ -9,7 +9,7 @@
         {{ toast.message }}
         <button
           class="toast-close"
-          @click="removeToast(toast.id)"
+          @click="handleRemoveToast(toast.id)"
         >
           ×
         </button>
@@ -24,28 +24,28 @@ import { ref } from 'vue';
 const toasts = ref([]);
 let nextId = 0;
 
-function addToast(message, type = 'info', duration = 3000) {
+function handleAddToast(message, type = 'info', duration = 3000) {
   const id = nextId++;
   const toast = { id, message, type };
 
   toasts.value.push(toast);
 
   if (duration > 0) {
-    setTimeout(() => removeToast(id), duration);
+    setTimeout(() => handleRemoveToast(id), duration);
   }
 
   return id;
 }
 
-function removeToast(id) {
-  toasts.value = toasts.value.filter((t) => t.id !== id);
+function handleRemoveToast(id) {
+  toasts.value = toasts.value.filter((toast) => toast.id !== id);
 }
 
 function clearAll() {
   toasts.value = [];
 }
 
-defineExpose({ addToast, removeToast, clearAll });
+defineExpose({ handleAddToast, handleRemoveToast, clearAll });
 </script>
 
 <style scoped>

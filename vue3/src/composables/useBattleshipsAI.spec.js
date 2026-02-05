@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
-import { useBattleshipsAI } from './useBattleshipsAI';
-import { createEmptyGrid } from './useBattleshipsState';
+import { useBattleshipsAI } from '@/composables/useBattleshipsAI';
+import { createEmptyGrid } from '@/composables/useBattleshipsState';
 
 describe('useBattleshipsAI', () => {
   it('should generate valid targets', () => {

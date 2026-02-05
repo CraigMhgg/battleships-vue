@@ -8,7 +8,6 @@
     @dragover="onDragOver"
     @drop="onDrop"
     @dragleave="onDragLeave"
-    @dragend="onDragEnd"
   />
 </template>
 
@@ -43,21 +42,20 @@ function onDragStart(event) {
     return;
   }
   event.dataTransfer.effectAllowed = 'move';
-  event.dataTransfer.setData('text/plain', JSON.stringify({ row: props.row, col: props.column }));
+  event.dataTransfer.setData(
+    'text/plain',
+    JSON.stringify({ row: props.row, column: props.column }),
+  );
   emit('drag-start', props.row, props.column);
 }
 
 function onDragOver(event) {
   event.preventDefault();
   event.dataTransfer.dropEffect = 'move';
-  try {
-    const raw = event.dataTransfer.getData('text/plain');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      emit('drag-over', props.row, props.column, parsed);
-    }
-  } catch (error) {
-    // Invalid drag data format - ignore and continue
+  const raw = event.dataTransfer.getData('text/plain');
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    emit('drag-over', props.row, props.column, parsed);
   }
 }
 
@@ -71,10 +69,6 @@ function onDrop(event) {
   event.preventDefault();
   const data = JSON.parse(event.dataTransfer.getData('text/plain'));
   emit('drop', props.row, props.column, data);
-}
-
-function onDragEnd(event) {
-  // Cleanup if needed
 }
 </script>
 

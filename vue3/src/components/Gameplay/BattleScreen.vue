@@ -2,6 +2,7 @@
   <div>
     <GameControls
       ref="controlsRef"
+      :disabled="isComputerTurn"
       @fire="handleFire"
     />
 
@@ -46,6 +47,7 @@ import GameOverModal from '@/components/Gameplay/GameOverModal.vue';
 const { handleGameStateChange } = useGameFlow();
 
 const controlsRef = ref(null);
+const isComputerTurn = ref(false);
 
 const state = useBattleshipsState();
 const { playerGrid, computerGrid, isGameOver, resetGameState } = state;
@@ -53,7 +55,7 @@ const logic = useBattleshipsLogic(state);
 const ai = useBattleshipsAI(state.playerGrid);
 
 function handleFire(row, column) {
-  if (isGameOver.value) {
+  if (isGameOver.value || isComputerTurn.value) {
     return;
   }
 
@@ -63,6 +65,7 @@ function handleFire(row, column) {
   }
 
   if (!isGameOver.value) {
+    isComputerTurn.value = true;
     setTimeout(() => {
       const { row, column } = ai.getTarget();
       const result = logic.fireComputerShot(row, column);
@@ -72,11 +75,16 @@ function handleFire(row, column) {
       } else {
         ai.resetHunt();
       }
+      isComputerTurn.value = false;
     }, COMPUTER_TURN_DELAY_MS);
   }
 }
 
 function handleComputerCellClick(row, column) {
+  if (isComputerTurn.value || isGameOver.value) {
+    return;
+  }
+
   const zeroRow = row - 1;
   const zeroColumn = column - 1;
 

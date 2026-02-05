@@ -52,7 +52,7 @@
             class="palette-ship"
             :class="{ horizontal: isHorizontal, vertical: !isHorizontal }"
             :draggable="!ship.placed"
-            @dragstart="handlePaletteDragStart($event, ship)"
+            @dragstart="onPaletteDragStart($event, ship)"
           >
             <div
               class="ship-block"
@@ -149,10 +149,6 @@ function handleBoardDrop(toRow, toColumn, data) {
 
   moveShip(toRow - 1, toColumn - 1, data.row - 1, data.column - 1);
   dragging.value = false;
-}
-
-function handlePaletteDragStart(e, ship) {
-  onPaletteDragStart(e, ship);
 }
 
 function handleConfirmPlacement() {
