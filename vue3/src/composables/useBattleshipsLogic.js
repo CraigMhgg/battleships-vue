@@ -1,15 +1,20 @@
-import { ROWS, COLUMNS, FLEET } from '@/config/gameConfig';
+import { ROWS, COLUMNS, FLEET, ASCII_CODE_A } from '@/config/gameConfig';
 
-const inBounds = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLUMNS;
+const MAX_PLACEMENT_ATTEMPTS = 300;
 
-const coordToString = (r, c) => String.fromCharCode(65 + r) + (c + 1);
+const inBounds = (row, column) => row >= 0 && row < ROWS && column >= 0 && column < COLUMNS;
 
-export function isOccupied(shipsArray, r, c) {
-  return shipsArray.some((ship) => ship.positions.some((p) => p.row === r && p.column === c));
+const coordToString = (row, column) => String.fromCharCode(ASCII_CODE_A + row) + (column + 1);
+
+const shipHasPosition = (ship, row, column) =>
+  ship.positions.some((position) => position.row === row && position.column === column);
+
+export function isOccupied(shipsArray, row, column) {
+  return shipsArray.some((ship) => shipHasPosition(ship, row, column));
 }
 
 export function tryPlaceShip(shipsArray, length) {
-  for (let attempt = 0; attempt < 300; attempt++) {
+  for (let attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS; attempt++) {
     const horizontal = Math.random() < 0.5;
     const maxRow = horizontal ? ROWS - 1 : ROWS - length;
     const maxColumn = horizontal ? COLUMNS - length : COLUMNS - 1;
@@ -20,11 +25,11 @@ export function tryPlaceShip(shipsArray, length) {
     const positions = [];
 
     for (let i = 0; i < length; i++) {
-      const r = horizontal ? startRow : startRow + i;
-      const c = horizontal ? startColumn + i : startColumn;
+      const row = horizontal ? startRow : startRow + i;
+      const column = horizontal ? startColumn + i : startColumn;
 
-      if (isOccupied(shipsArray, r, c)) break;
-      positions.push({ row: r, column: c });
+      if (isOccupied(shipsArray, row, column)) break;
+      positions.push({ row, column });
     }
 
     if (positions.length === length) {
@@ -48,11 +53,10 @@ export function placeAllShips(shipsArray, grid) {
     }
   }
 
-  // Handle both reactive refs and plain arrays
   const gridValue = grid.value || grid;
   for (const ship of shipsArray) {
-    for (const pos of ship.positions) {
-      gridValue[pos.row][pos.column] = 'ship';
+    for (const position of ship.positions) {
+      gridValue[position.row][position.column] = 'ship';
     }
   }
 
@@ -68,15 +72,15 @@ function fireAt(grid, ships, row, column) {
   let hitShip = null;
 
   for (const ship of ships.value) {
-    if (ship.positions.some((p) => p.row === row && p.column === column)) {
+    if (shipHasPosition(ship, row, column)) {
       ship.hitCount++;
       const wasSunk = ship.hitCount === ship.length;
 
       if (wasSunk) {
         ship.isSunk = true;
         // Mark all positions of the sunk ship
-        for (const pos of ship.positions) {
-          grid.value[pos.row][pos.column] = 'sunk';
+        for (const position of ship.positions) {
+          grid.value[position.row][position.column] = 'sunk';
         }
       } else {
         grid.value[row][column] = 'hit';
@@ -100,9 +104,35 @@ function fireAt(grid, ships, row, column) {
 }
 
 export function useBattleshipsLogic(state) {
+  function setResultMessage(result, row, column, isPlayer) {
+    const coord = coordToString(row, column);
+    const actor = isPlayer ? 'You' : 'Computer';
+    const target = isPlayer ? "the computer's" : 'your';
+
+    if (result.sunk) {
+      state.message.value = `${actor} sunk ${target} ship at ${coord}!`;
+    } else if (result.hit) {
+      state.message.value = isPlayer ? `You hit at ${coord}!` : `Computer hit you at ${coord}!`;
+    } else {
+      state.message.value = isPlayer
+        ? `Miss at ${coord}.`
+        : `Computer missed at ${coord}. Your turn!`;
+    }
+  }
+
+  function checkGameOver(ships, isPlayerVictory, winCounter, victoryMessage) {
+    if (ships.value.every((s) => s.isSunk)) {
+      state.isGameOver.value = true;
+      state.playerWon.value = isPlayerVictory;
+      winCounter.value++;
+      state.message.value = victoryMessage;
+    }
+  }
+
   function firePlayerShot(row, column) {
-    if (state.isGameOver.value) return;
-    if (!inBounds(row, column)) return;
+    if (state.isGameOver.value || !inBounds(row, column)) {
+      return;
+    }
 
     const result = fireAt(state.computerGrid, state.computerShips, row, column);
 
@@ -111,44 +141,25 @@ export function useBattleshipsLogic(state) {
       return result;
     }
 
-    if (result.sunk) {
-      state.message.value = `You sunk the computer's ship at ${coordToString(row, column)}!`;
-    } else if (result.hit) {
-      state.message.value = `You hit at ${coordToString(row, column)}!`;
-    } else {
-      state.message.value = `Miss at ${coordToString(row, column)}.`;
-    }
-
-    if (state.computerShips.value.every((s) => s.isSunk)) {
-      state.isGameOver.value = true;
-      state.playerWon.value = true;
-      state.playerWins.value++;
-      state.message.value = 'You won! All computer ships sunk!';
-    }
-
+    setResultMessage(result, row, column, true);
+    checkGameOver(state.computerShips, true, state.playerWins, 'You won! All computer ships sunk!');
     return result;
   }
 
   function fireComputerShot(row, column) {
     const result = fireAt(state.playerGrid, state.playerShips, row, column);
 
-    if (result.alreadyShot) return;
-
-    // Always set message so toast feedback is triggered
-    if (result.sunk) {
-      state.message.value = `Computer sunk your ship at ${coordToString(row, column)}!`;
-    } else if (result.hit) {
-      state.message.value = `Computer hit you at ${coordToString(row, column)}!`;
-    } else {
-      state.message.value = `Computer missed at ${coordToString(row, column)}. Your turn!`;
+    if (result.alreadyShot) {
+      return;
     }
 
-    if (state.playerShips.value.every((s) => s.isSunk)) {
-      state.isGameOver.value = true;
-      state.playerWon.value = false;
-      state.computerWins.value++;
-      state.message.value = 'Game over! Computer sunk all your ships.';
-    }
+    setResultMessage(result, row, column, false);
+    checkGameOver(
+      state.playerShips,
+      false,
+      state.computerWins,
+      'Game over! Computer sunk all your ships.',
+    );
 
     return result;
   }

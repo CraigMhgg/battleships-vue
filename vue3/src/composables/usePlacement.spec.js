@@ -8,7 +8,7 @@ describe('usePlacement', () => {
 
   beforeEach(() => {
     state = useBattleshipsState();
-    state.resetRoundState();
+    state.resetGameState();
     placement = usePlacement(state);
   });
 

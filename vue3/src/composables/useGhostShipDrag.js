@@ -1,20 +1,24 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
+// Offset to center the ghost ship preview on the cursor
+const CURSOR_OFFSET = 20;
+
 export function useGhostShipDrag(toggleOrientation) {
   const dragging = ref(false);
   const ghostShip = ref(null);
 
-  function onPaletteDragStart(e, ship) {
-    e.dataTransfer.effectAllowed = 'move';
-    // Store minimal data — we don't need full ship here
-    e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'palette', length: ship.length }));
+  function onPaletteDragStart(event, ship) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData(
+      'text/plain',
+      JSON.stringify({ type: 'palette', length: ship.length }),
+    );
 
     dragging.value = true;
 
-    // Initialize ghost in current orientation (assume prop or ref for horizontal)
     ghostShip.value = {
-      x: e.clientX - 20,
-      y: e.clientY - 20,
+      x: event.clientX - CURSOR_OFFSET,
+      y: event.clientY - CURSOR_OFFSET,
       length: ship.length,
       horizontal: true,
       valid: true,
@@ -22,28 +26,32 @@ export function useGhostShipDrag(toggleOrientation) {
   }
 
   onMounted(() => {
-    const keyHandler = (e) => {
-      if (!dragging.value) return;
-      if (e.key.toLowerCase() === 'r') {
-        e.preventDefault();
+    function keyHandler(event) {
+      if (!dragging.value) {
+        return;
+      }
+      if (event.key.toLowerCase() === 'r') {
+        event.preventDefault();
         toggleOrientation();
 
         if (ghostShip.value) {
           ghostShip.value.horizontal = !ghostShip.value.horizontal;
         }
       }
-    };
+    }
 
-    const moveHandler = (e) => {
-      if (!dragging.value || !ghostShip.value) return;
-      ghostShip.value.x = e.clientX - 20;
-      ghostShip.value.y = e.clientY - 20;
-    };
+    function moveHandler(event) {
+      if (!dragging.value || !ghostShip.value) {
+        return;
+      }
+      ghostShip.value.x = event.clientX - CURSOR_OFFSET;
+      ghostShip.value.y = event.clientY - CURSOR_OFFSET;
+    }
 
-    const dragEndHandler = () => {
+    function dragEndHandler() {
       dragging.value = false;
       ghostShip.value = null;
-    };
+    }
 
     window.addEventListener('keydown', keyHandler);
     window.addEventListener('dragover', moveHandler);

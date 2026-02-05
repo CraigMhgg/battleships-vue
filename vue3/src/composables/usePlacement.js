@@ -6,15 +6,25 @@ import { createEmptyGrid } from '@/composables/useBattleshipsState';
 export function usePlacement(state) {
   const allShipsPlaced = computed(() => state.shipsToPlace.value.every((ship) => ship.placed));
 
+  function isShipHorizontal(ship) {
+    if (ship.positions.length < 2) {
+      return true;
+    }
+    return ship.positions[0].row === ship.positions[1].row;
+  }
+
   function canPlaceShip(row, column, length, horizontal) {
     // Guard rails: keep ships inside the 10x10 grid
-    if (horizontal && column + length > COLUMNS) return false;
-    if (!horizontal && row + length > ROWS) return false;
+    if ((horizontal && column + length > COLUMNS) || (!horizontal && row + length > ROWS)) {
+      return false;
+    }
 
     for (let i = 0; i < length; i++) {
-      const r = horizontal ? row : row + i;
-      const c = horizontal ? column + i : column;
-      if (isOccupied(state.playerShips.value, r, c)) return false;
+      const checkRow = horizontal ? row : row + i;
+      const checkColumn = horizontal ? column + i : column;
+      if (isOccupied(state.playerShips.value, checkRow, checkColumn)) {
+        return false;
+      }
     }
 
     return true;
@@ -27,10 +37,10 @@ export function usePlacement(state) {
 
     const positions = [];
     for (let i = 0; i < length; i++) {
-      const r = horizontal ? row : row + i;
-      const c = horizontal ? column + i : column;
-      positions.push({ row: r, column: c });
-      state.playerGrid.value[r][c] = 'ship';
+      const rowIndex = horizontal ? row : row + i;
+      const columnIndex = horizontal ? column + i : column;
+      positions.push({ row: rowIndex, column: columnIndex });
+      state.playerGrid.value[rowIndex][columnIndex] = 'ship';
     }
 
     state.playerShips.value.push({
@@ -66,13 +76,15 @@ export function usePlacement(state) {
       ship.positions.some((p) => p.row === row && p.column === column),
     );
 
-    if (shipIndex === -1) return false;
+    if (shipIndex === -1) {
+      return false;
+    }
 
     const ship = state.playerShips.value[shipIndex];
     const shipToPlace = state.shipsToPlace.value.find((s) => s.length === ship.length && s.placed);
 
-    for (const pos of ship.positions) {
-      state.playerGrid.value[pos.row][pos.column] = 'water';
+    for (const position of ship.positions) {
+      state.playerGrid.value[position.row][position.column] = 'water';
     }
 
     state.playerShips.value.splice(shipIndex, 1);
@@ -89,13 +101,14 @@ export function usePlacement(state) {
       ship.positions.some((p) => p.row === fromRow && p.column === fromColumn),
     );
 
-    if (shipIndex === -1) return false;
+    if (shipIndex === -1) {
+      return false;
+    }
 
     const ship = state.playerShips.value[shipIndex];
-    const horizontal = ship.positions.length > 1 && ship.positions[0].row === ship.positions[1].row;
+    const horizontal = isShipHorizontal(ship);
     const length = ship.length;
 
-    // Temporarily clear the ship so we can validate the new position
     clearOldPositions(ship);
 
     if (!canPlaceShip(toRow, toColumn, length, horizontal)) {
@@ -105,12 +118,18 @@ export function usePlacement(state) {
     }
 
     for (let i = 0; i < length; i++) {
-      const r = horizontal ? toRow : toRow + i;
-      const c = horizontal ? toColumn + i : toColumn;
+      const row = horizontal ? toRow : toRow + i;
+      const column = horizontal ? toColumn + i : toColumn;
 
       for (let j = 0; j < state.playerShips.value.length; j++) {
-        if (j === shipIndex) continue;
-        if (state.playerShips.value[j].positions.some((p) => p.row === r && p.column === c)) {
+        if (j === shipIndex) {
+          continue;
+        }
+        if (
+          state.playerShips.value[j].positions.some(
+            (position) => position.row === row && position.column === column,
+          )
+        ) {
           // Collision with another ship, revert to original placement
           restoreOldPositions(ship);
           state.message.value = 'Cannot move ship there - collision';
@@ -121,10 +140,10 @@ export function usePlacement(state) {
 
     const newPositions = [];
     for (let i = 0; i < length; i++) {
-      const r = horizontal ? toRow : toRow + i;
-      const c = horizontal ? toColumn + i : toColumn;
-      newPositions.push({ row: r, column: c });
-      state.playerGrid.value[r][c] = 'ship';
+      const row = horizontal ? toRow : toRow + i;
+      const column = horizontal ? toColumn + i : toColumn;
+      newPositions.push({ row, column });
+      state.playerGrid.value[row][column] = 'ship';
     }
 
     ship.positions = newPositions;
@@ -132,19 +151,16 @@ export function usePlacement(state) {
     return true;
   }
 
-  function confirmPlacement() {
-    // Only start the game once every ship is placed
-    const allPlaced = state.shipsToPlace.value.every((s) => s.placed);
+  function areAllShipsPlaced() {
+    const allPlaced = state.shipsToPlace.value.every((ship) => ship.placed);
     if (!allPlaced) {
       return false;
     }
 
     state.gameStarted.value = true;
-
     state.computerGrid.value = createEmptyGrid();
     state.computerShips.value = [];
     placeAllShips(state.computerShips.value, state.computerGrid.value);
-
     return true;
   }
 
@@ -157,14 +173,14 @@ export function usePlacement(state) {
   }
 
   function restoreOldPositions(ship) {
-    for (const pos of ship.positions) {
-      state.playerGrid.value[pos.row][pos.column] = 'ship';
+    for (const position of ship.positions) {
+      state.playerGrid.value[position.row][position.column] = 'ship';
     }
   }
 
   function clearOldPositions(ship) {
-    for (const pos of ship.positions) {
-      state.playerGrid.value[pos.row][pos.column] = 'water';
+    for (const position of ship.positions) {
+      state.playerGrid.value[position.row][position.column] = 'water';
     }
   }
 
@@ -173,7 +189,7 @@ export function usePlacement(state) {
     placeShipFromPalette,
     removeShip,
     moveShip,
-    confirmPlacement,
+    areAllShipsPlaced,
     resetPlacement,
   };
 }

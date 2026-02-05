@@ -27,7 +27,7 @@ const playerWon = ref(false);
 const playerWins = ref(0);
 const computerWins = ref(0);
 
-function resetRoundState() {
+function resetGameState() {
   playerGrid.value = createEmptyGrid();
   computerGrid.value = createEmptyGrid();
   playerShips.value = [];
@@ -53,6 +53,6 @@ export function useBattleshipsState() {
     playerWon,
     playerWins,
     computerWins,
-    resetRoundState,
+    resetGameState,
   };
 }

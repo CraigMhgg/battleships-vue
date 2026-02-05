@@ -12,23 +12,23 @@
       :style="{ display: 'grid', gridTemplateColumns: `repeat(${columns}, ${cellSize}px)` }"
     >
       <div
-        v-for="c in columns"
-        :key="'column-' + c"
+        v-for="columnIndex in columns"
+        :key="'column-' + columnIndex"
         class="grid-label"
       >
-        {{ String.fromCharCode(64 + c) }}
+        {{ String.fromCharCode(ASCII_CODE_BEFORE_A + columnIndex) }}
       </div>
     </div>
 
     <!-- row labels (bottom-left) -->
     <div class="row-labels">
       <div
-        v-for="r in rows"
-        :key="'row-' + r"
+        v-for="rowIndex in rows"
+        :key="'row-' + rowIndex"
         class="grid-label"
         :style="{ height: cellSize + 'px' }"
       >
-        {{ r }}
+        {{ rowIndex }}
       </div>
     </div>
 
@@ -42,16 +42,16 @@
       }"
     >
       <template
-        v-for="r in rows"
-        :key="'row-cells-' + r"
+        v-for="rowIndex in rows"
+        :key="'row-cells-' + rowIndex"
       >
         <Tile
-          v-for="c in columns"
-          :key="`cell-${r}-${c}`"
+          v-for="columnIndex in columns"
+          :key="`cell-${rowIndex}-${columnIndex}`"
           :size="cellSize"
-          :color="getCellColor(r - 1, c - 1)"
-          :row="r"
-          :column="c"
+          :color="getCellColor(rowIndex - 1, columnIndex - 1)"
+          :row="rowIndex"
+          :column="columnIndex"
           @cell-click="handleCellClicked"
           @drop="handleDrop"
           @drag-over="handleDragOver"
@@ -73,6 +73,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { GRID_CELL_SIZE, ASCII_CODE_BEFORE_A } from '@/config/gameConfig';
 import Tile from '@/components/Grid/components/GridTile.vue';
 
 const props = defineProps({
@@ -94,14 +95,16 @@ const emit = defineEmits(['cell-click', 'drop']);
 
 const rows = ref(10);
 const columns = ref(10);
-const cellSize = ref(60);
+const cellSize = ref(GRID_CELL_SIZE);
 const previewPositions = ref([]);
 const previewValid = ref(true);
 
 function getCellColor(rowIndex, colIndex) {
   const cellState = props.grid[rowIndex]?.[colIndex];
 
-  if (cellState === 'sunk') return '#8B0000'; // dark red for sunk ships
+  if (cellState === 'sunk') {
+    return '#8B0000'; // dark red for sunk ships
+  }
 
   // For player's grid (showShips=true), show hits in red to indicate computer hit
   // For computer's grid (showShips=false), show hits in orange to indicate partial hit
@@ -109,8 +112,12 @@ function getCellColor(rowIndex, colIndex) {
     return props.showShips ? '#ff0000' : '#ffaa00';
   }
 
-  if (cellState === 'miss') return '#4444ff'; // blue for miss
-  if (cellState === 'ship' && props.showShips) return '#ffaa00'; // orange for ship (only if showing)
+  if (cellState === 'miss') {
+    return '#4444ff'; // blue for miss
+  }
+  if (cellState === 'ship' && props.showShips) {
+    return '#ffaa00'; // orange for ship (only if showing)
+  }
 
   // Alternating water colors (also used for hidden ships)
   return (rowIndex + colIndex) % 2 === 0 ? '#eee' : '#ccc';
@@ -120,36 +127,38 @@ function handleCellClicked(row, column) {
   emit('cell-click', row, column);
 }
 
-function handleDrop(toRow, toCol, data) {
+function handleDrop(toRow, toColumn, data) {
   // clear preview on drop
   previewPositions.value = [];
-  emit('drop', toRow, toCol, data);
+  emit('drop', toRow, toColumn, data);
 }
 
-function handleDragOver(toRow, toCol, data) {
+function handleDragOver(toRow, toColumnumn, data) {
   // only preview palette placements
-  if (!data || data.type !== 'palette') return;
+  if (!data || data.type !== 'palette') {
+    return;
+  }
 
   const length = data.length;
   const horizontal = props.placementOrientation;
-  const startR = toRow - 1;
-  const startC = toCol - 1;
+  const startRow = toRow - 1;
+  const startColumn = toColumn - 1;
 
   const positions = [];
   let valid = true;
   for (let i = 0; i < length; i++) {
-    const r = horizontal ? startR : startR + i;
-    const c = horizontal ? startC + i : startC;
+    const rowIndex = horizontal ? startRow : startRow + i;
+    const columnIndex = horizontal ? startColumn + i : startColumn;
     // out of bounds
-    if (r < 0 || r >= rows.value || c < 0 || c >= columns.value) {
+    if (rowIndex < 0 || rowIndex >= rows.value || columnIndex < 0 || columnIndex >= columns.value) {
       valid = false;
       break;
     }
     // collision with existing ship
-    if (props.grid[r]?.[c] === 'ship') {
+    if (props.grid[rowIndex]?.[columnIndex] === 'ship') {
       valid = false;
     }
-    positions.push({ row: r + 1, col: c + 1 });
+    positions.push({ row: rowIndex + 1, col: columnIndex + 1 });
   }
 
   previewPositions.value = positions;

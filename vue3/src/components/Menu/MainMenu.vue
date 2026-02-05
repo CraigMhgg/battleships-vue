@@ -21,7 +21,6 @@
   </div>
 </template>
 <script setup>
-import { defineEmits } from 'vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const emit = defineEmits(['start-game', 'show-instructions']);

@@ -38,6 +38,7 @@ import { useBattleshipsState } from '@/composables/useBattleshipsState';
 import { useGameFlow } from '@/composables/useGameFlow';
 import { useBattleshipsLogic } from '@/composables/useBattleshipsLogic';
 import { useBattleshipsAI } from '@/composables/useBattleshipsAI';
+import { COMPUTER_TURN_DELAY_MS, ASCII_CODE_A } from '@/config/gameConfig';
 import GameBoard from '@/components/Grid/GridBoard.vue';
 import GameControls from '@/components/GameControls.vue';
 import GameOverModal from '@/components/Gameplay/GameOverModal.vue';
@@ -46,9 +47,8 @@ const { handleGameStateChange } = useGameFlow();
 
 const controlsRef = ref(null);
 
-const { playerGrid, computerGrid, isGameOver, resetRoundState } = useBattleshipsState();
-
 const state = useBattleshipsState();
+const { playerGrid, computerGrid, isGameOver, resetGameState } = state;
 const logic = useBattleshipsLogic(state);
 const ai = useBattleshipsAI(state.playerGrid);
 
@@ -72,7 +72,7 @@ function handleFire(row, column) {
       } else {
         ai.resetHunt();
       }
-    }, 800);
+    }, COMPUTER_TURN_DELAY_MS);
   }
 }
 
@@ -80,7 +80,7 @@ function handleComputerCellClick(row, column) {
   const zeroRow = row - 1;
   const zeroColumn = column - 1;
 
-  const columnLetter = String.fromCharCode(65 + zeroColumn);
+  const columnLetter = String.fromCharCode(ASCII_CODE_A + zeroColumn);
   const rowNumber = zeroRow + 1;
   const target = `${columnLetter}${rowNumber}`;
 
@@ -89,15 +89,18 @@ function handleComputerCellClick(row, column) {
   }
 }
 
-function handlePlayAgain() {
-  resetRoundState();
+function handleResetGame() {
+  resetGameState();
   ai.reset();
+}
+
+function handlePlayAgain() {
+  handleResetGame();
   handleGameStateChange('placement');
 }
 
 function handleBackToMenu() {
-  resetRoundState();
-  ai.reset();
+  handleResetGame();
   handleGameStateChange('menu');
 }
 </script>

@@ -34,7 +34,6 @@
   </div>
 </template>
 <script setup>
-import { defineEmits } from 'vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const emit = defineEmits(['back-to-menu']);

@@ -14,12 +14,13 @@
 
 <script setup>
 import { computed } from 'vue';
+import { GRID_CELL_SIZE } from '@/config/gameConfig';
 
 const emit = defineEmits(['cell-click', 'drag-start', 'drop', 'drag-over', 'drag-leave']);
 const props = defineProps({
   size: {
     type: Number,
-    default: 60,
+    default: GRID_CELL_SIZE,
   },
   color: {
     type: String,
@@ -37,40 +38,42 @@ const props = defineProps({
 
 const isShip = computed(() => props.color === '#ffaa00');
 
-function onDragStart(e) {
-  if (!isShip.value) return;
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', JSON.stringify({ row: props.row, col: props.column }));
+function onDragStart(event) {
+  if (!isShip.value) {
+    return;
+  }
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', JSON.stringify({ row: props.row, col: props.column }));
   emit('drag-start', props.row, props.column);
 }
 
-function onDragOver(e) {
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
+function onDragOver(event) {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
   try {
-    const raw = e.dataTransfer.getData('text/plain');
+    const raw = event.dataTransfer.getData('text/plain');
     if (raw) {
       const parsed = JSON.parse(raw);
       emit('drag-over', props.row, props.column, parsed);
     }
-  } catch (err) {
-    // ignore
+  } catch (error) {
+    // Invalid drag data format - ignore and continue
   }
 }
 
-function onDragLeave(e) {
-  if (e.target === e.currentTarget) {
+function onDragLeave(event) {
+  if (event.target === event.currentTarget) {
     emit('drag-leave', props.row, props.column);
   }
 }
 
-function onDrop(e) {
-  e.preventDefault();
-  const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+function onDrop(event) {
+  event.preventDefault();
+  const data = JSON.parse(event.dataTransfer.getData('text/plain'));
   emit('drop', props.row, props.column, data);
 }
 
-function onDragEnd(e) {
+function onDragEnd(event) {
   // Cleanup if needed
 }
 </script>

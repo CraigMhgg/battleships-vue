@@ -69,7 +69,7 @@
             class="ship-item"
           >
             <span :class="{ placed: ship.placed }">
-              {{ ship.displayName }}: {{ ship.placed ? '✓' : '○' }}
+              {{ ship.name }}: {{ ship.placed ? '✓' : '○' }}
             </span>
           </div>
         </div>
@@ -110,7 +110,7 @@ import GameBoard from '@/components/Grid/GridBoard.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const state = useBattleshipsState();
-const { playerGrid, shipsToPlace, isHorizontal, gameStarted, resetRoundState } = state;
+const { playerGrid, shipsToPlace, isHorizontal, gameStarted, resetGameState } = state;
 
 const { gameState } = useGameFlow();
 
@@ -119,7 +119,7 @@ const {
   placeShipFromPalette,
   removeShip,
   moveShip,
-  confirmPlacement,
+  areAllShipsPlaced,
   resetPlacement,
 } = usePlacement(state);
 
@@ -130,12 +130,16 @@ function toggleOrientation() {
 const { ghostShip, dragging, onPaletteDragStart } = useGhostShipDrag(toggleOrientation);
 
 function handleCellClick(row, column) {
-  if (gameStarted.value) return;
+  if (gameStarted.value) {
+    return;
+  }
   removeShip(row - 1, column - 1);
 }
 
 function handleBoardDrop(toRow, toColumn, data) {
-  if (!data) return;
+  if (!data) {
+    return;
+  }
 
   if (data.type === 'palette') {
     placeShipFromPalette(toRow - 1, toColumn - 1, data.length, isHorizontal.value);
@@ -152,13 +156,13 @@ function handlePaletteDragStart(e, ship) {
 }
 
 function handleConfirmPlacement() {
-  if (confirmPlacement()) {
+  if (areAllShipsPlaced()) {
     gameState.value = 'playing';
   }
 }
 
 function handleBackToMenu() {
-  resetRoundState();
+  resetGameState();
   gameState.value = 'menu';
 }
 </script>

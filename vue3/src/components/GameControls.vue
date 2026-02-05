@@ -18,6 +18,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { ASCII_CODE_A } from '@/config/gameConfig';
 
 const emit = defineEmits(['fire']);
 const targetInput = ref('');
@@ -31,7 +32,7 @@ function fireAtTarget() {
     return;
   }
 
-  const column = match[1].charCodeAt(0) - 65; // A=0, B=1, ..., J=9
+  const column = match[1].charCodeAt(0) - ASCII_CODE_A; // A=0, B=1, ..., J=9
   const row = parseInt(match[2], 10) - 1; // 1-based to 0-based
 
   if (column < 0 || column >= 10 || row < 0 || row >= 10) {
