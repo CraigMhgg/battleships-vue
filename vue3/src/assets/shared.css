@@ -1,0 +1,216 @@
+/* Shared Styles - Auto-imported to all components */
+
+/* ==================== Common Colors ==================== */
+:root {
+  --color-hit: #ffaa00;
+  --color-sunk: #cc0000;
+  --color-miss: #4444ff;
+  --color-text-dark: #333;
+  --color-text-medium: #555;
+  --color-text-light: #666;
+  --color-bg-light: #f5f5f5;
+  --color-bg-lighter: #fafafa;
+  --color-border-light: #ccc;
+  --color-border-dark: #333;
+  --color-button-success: #28a745;
+  --color-button-success-hover: #218838;
+  --color-button-primary: #007bff;
+  --color-button-primary-hover: #0056b3;
+  --color-button-primary-active: #004085;
+}
+
+/* ==================== Color Indicator Classes (Repeated 3+ times) ==================== */
+.color-hit,
+.color-hit-badge {
+  background: var(--color-hit);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+  color: white;
+}
+
+.color-sunk,
+.color-sunk-badge {
+  background: var(--color-sunk);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+  color: white;
+}
+
+.color-miss,
+.color-miss-badge {
+  background: var(--color-miss);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+  color: white;
+}
+
+/* ==================== Layout Containers (Repeated in Menu & Gameplay) ==================== */
+.screen-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.screen-content {
+  text-align: center;
+  max-width: 600px;
+  padding: 2rem;
+}
+
+.grids-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin: 2rem 0;
+}
+
+.grid-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.grid-section h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* ==================== Button Styles (Repeated multiple places) ==================== */
+.control-button,
+.fire-button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.control-button {
+  padding: 0.7rem 1.5rem;
+  background-color: var(--color-button-success);
+  color: white;
+}
+
+.control-button:hover {
+  background-color: var(--color-button-success-hover);
+}
+
+.fire-button {
+  background-color: var(--color-button-primary);
+  color: white;
+}
+
+.fire-button:hover {
+  background-color: var(--color-button-primary-hover);
+}
+
+.fire-button:active {
+  background-color: var(--color-button-primary-active);
+}
+
+/* ==================== Form Inputs ==================== */
+.target-input,
+.placement-input {
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 2px solid var(--color-border-dark);
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* ==================== Text Styles ==================== */
+.text-hint,
+.placement-hint {
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  margin: 0 0 1rem 0;
+  font-style: italic;
+}
+
+.screen-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--color-text-dark);
+}
+
+.screen-description {
+  font-size: 1.2rem;
+  color: var(--color-text-light);
+  margin-bottom: 2rem;
+}
+
+.screen-heading {
+  text-align: left;
+  background: var(--color-bg-light);
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.screen-heading h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-dark);
+  font-size: 1.1rem;
+}
+
+.screen-heading h3:first-child {
+  margin-top: 0;
+}
+
+.screen-heading p {
+  margin: 0.5rem 0;
+  color: var(--color-text-medium);
+}
+
+.screen-heading ul {
+  margin: 0.5rem 0 0.5rem 2rem;
+  padding: 0;
+}
+
+.screen-heading li {
+  margin: 0.25rem 0;
+  color: var(--color-text-medium);
+}
+
+/* ==================== Flex Containers ==================== */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-column-center {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
+.flex-row-center {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+/* ==================== Responsive Breakpoint ==================== */
+@media (max-width: 900px) {
+  .grids-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .placement-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
